@@ -107,3 +107,26 @@ export const historyVisits = sqliteTable(
 
 export type HistoryUrlRow = typeof historyUrls.$inferSelect;
 export type HistoryVisitRow = typeof historyVisits.$inferSelect;
+
+// --- Space Pinned Items Table (Arc-style per-space "Pinned" section) ---
+
+export const spacePinnedItems = sqliteTable(
+  "space_pinned_items",
+  {
+    uniqueId: text("unique_id").primaryKey(),
+    profileId: text("profile_id").notNull(),
+    spaceId: text("space_id").notNull(),
+    parentId: text("parent_id"),
+    kind: text("kind").$type<"tab" | "folder">().notNull(),
+    title: text("title"),
+    savedUrl: text("saved_url"),
+    savedTitle: text("saved_title"),
+    faviconUrl: text("favicon_url"),
+    collapsed: integer("collapsed", { mode: "boolean" }).notNull().default(false),
+    position: integer("position").notNull()
+  },
+  (table) => [index("idx_space_pinned_items_space_id").on(table.spaceId)]
+);
+
+export type SpacePinnedItemRow = typeof spacePinnedItems.$inferSelect;
+export type SpacePinnedItemInsert = typeof spacePinnedItems.$inferInsert;

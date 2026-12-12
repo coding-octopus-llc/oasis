@@ -9,6 +9,7 @@ import { tabsController } from "@/controllers/tabs-controller";
 import { restoreRecentlyClosedTabInWindow } from "@/controllers/tabs-controller/recently-closed";
 import { serializeTabForRenderer, serializeTabGroupForRenderer } from "@/saving/tabs/serialization";
 import { recentlyClosedManager } from "@/controllers/tabs-controller/recently-closed-manager";
+import { pinTabToSpace } from "@/ipc/browser/space-pinned";
 import {
   isTabSyncEnabled,
   isSyncExcludedTab,
@@ -414,6 +415,18 @@ ipcMain.on("tabs:show-context-menu", (event, tabId: number) => {
       }
     })
   );
+
+  if (!tab.ephemeral && !tab.loadedProfile.profileData.ephemeral) {
+    contextMenu.append(
+      new MenuItem({
+        label: "Pin to Space",
+        enabled: hasURL,
+        click: () => {
+          pinTabToSpace(tab);
+        }
+      })
+    );
+  }
 
   contextMenu.append(
     new MenuItem({

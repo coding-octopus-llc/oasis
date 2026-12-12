@@ -17,6 +17,7 @@ import { initCursorEdgeMonitor } from "@/controllers/windows-controller/utils/cu
 import { cleanupStaleEphemeralProfiles } from "@/controllers/profiles-controller/ephemeral";
 import { initTabSync } from "@/controllers/tabs-controller/tab-sync";
 import { pinnedTabsController } from "@/controllers/pinned-tabs-controller";
+import { spacePinnedController } from "@/controllers/space-pinned-controller";
 import { setupBasicAuthHandler } from "@/app/basic-auth";
 
 async function bootstrapBrowser() {
@@ -29,6 +30,9 @@ async function bootstrapBrowser() {
 
   // Load pinned tabs from database into memory (synchronous — better-sqlite3)
   pinnedTabsController.loadAll();
+
+  // Load each space's pinned section (Arc-style saved sidebar tabs)
+  spacePinnedController.loadAll();
 
   // Start cursor edge monitor (detects pointer near window edges for floating sidebar)
   initCursorEdgeMonitor();

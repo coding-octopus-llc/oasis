@@ -12,6 +12,7 @@ import { browserWindowsController } from "@/controllers/windows-controller/inter
 import type { BrowserWindow } from "@/controllers/windows-controller/types";
 import { spacesController } from "@/controllers/spaces-controller";
 import { pinnedTabsController } from "@/controllers/pinned-tabs-controller";
+import { spacePinnedController } from "@/controllers/space-pinned-controller";
 import {
   storeSnapshot,
   removeSnapshot
@@ -209,7 +210,11 @@ function shouldSyncSharedActiveTab(window: BrowserWindow, spaceId: string): bool
 
   const tabsController = getTabsController();
   const activeTabOrGroup = tabsController.getActiveTab(window.id, spaceId);
-  return activeTabOrGroup instanceof Tab && pinnedTabsController.getPinnedIdByTabId(activeTabOrGroup.id) !== null;
+  return (
+    activeTabOrGroup instanceof Tab &&
+    (pinnedTabsController.getPinnedIdByTabId(activeTabOrGroup.id) !== null ||
+      spacePinnedController.getItemIdByTabId(activeTabOrGroup.id) !== null)
+  );
 }
 
 /**

@@ -15,6 +15,7 @@ import type { SpaceData } from "@/controllers/spaces-controller";
 import type { SharedExtensionData } from "~/types/extensions";
 import type { TabData, WindowTabsData } from "~/types/tabs";
 import type { PinnedTabData } from "~/types/pinned-tabs";
+import type { SpacePinnedItemData } from "~/types/space-pinned";
 import type { UpdateStatus } from "~/types/updates";
 import type { WindowState } from "~/flow/types";
 
@@ -36,6 +37,7 @@ import { FlowWindowsAPI } from "~/flow/interfaces/app/windows";
 import { FlowExtensionsAPI } from "~/flow/interfaces/app/extensions";
 import { FlowTabsAPI } from "~/flow/interfaces/browser/tabs";
 import { FlowPinnedTabsAPI } from "~/flow/interfaces/browser/pinned-tabs";
+import { FlowSpacePinnedAPI } from "~/flow/interfaces/browser/space-pinned";
 import { FlowUpdatesAPI } from "~/flow/interfaces/app/updates";
 import { FlowActionsAPI } from "~/flow/interfaces/app/actions";
 import { FlowShortcutsAPI, ShortcutsData } from "~/flow/interfaces/app/shortcuts";
@@ -335,6 +337,52 @@ const pinnedTabsAPI: FlowPinnedTabsAPI = {
   },
   showContextMenu: (pinnedTabId: string) => {
     return ipcRenderer.send("pinned-tabs:show-context-menu", pinnedTabId);
+  }
+};
+
+// SPACE PINNED API //
+const spacePinnedAPI: FlowSpacePinnedAPI = {
+  getData: async () => {
+    return ipcRenderer.invoke("space-pinned:get-data");
+  },
+  onChanged: (callback: (data: Record<string, SpacePinnedItemData[]>) => void) => {
+    return listenOnIPCChannel("space-pinned:on-changed", callback);
+  },
+  onEditRequested: (callback: (itemId: string) => void) => {
+    return listenOnIPCChannel("space-pinned:on-edit-requested", callback);
+  },
+  pinTab: async (tabId: number, parentId: string | null, position?: number) => {
+    return ipcRenderer.invoke("space-pinned:pin-tab", tabId, parentId, position);
+  },
+  click: async (itemId: string) => {
+    return ipcRenderer.invoke("space-pinned:click", itemId);
+  },
+  resetToSaved: async (itemId: string) => {
+    return ipcRenderer.invoke("space-pinned:reset-to-saved", itemId);
+  },
+  unload: async (itemId: string) => {
+    return ipcRenderer.invoke("space-pinned:unload", itemId);
+  },
+  unpinToTabList: async (itemId: string, position?: number) => {
+    return ipcRenderer.invoke("space-pinned:unpin-to-tab-list", itemId, position);
+  },
+  createFolder: async (spaceId: string, parentId: string | null, position?: number, title?: string) => {
+    return ipcRenderer.invoke("space-pinned:create-folder", spaceId, parentId, position, title);
+  },
+  move: async (itemId: string, parentId: string | null, position: number) => {
+    return ipcRenderer.invoke("space-pinned:move", itemId, parentId, position);
+  },
+  rename: async (itemId: string, title: string) => {
+    return ipcRenderer.invoke("space-pinned:rename", itemId, title);
+  },
+  setCollapsed: async (itemId: string, collapsed: boolean) => {
+    return ipcRenderer.invoke("space-pinned:set-collapsed", itemId, collapsed);
+  },
+  remove: async (itemId: string) => {
+    return ipcRenderer.invoke("space-pinned:remove", itemId);
+  },
+  showContextMenu: (itemId: string) => {
+    return ipcRenderer.send("space-pinned:show-context-menu", itemId);
   }
 };
 
@@ -806,6 +854,7 @@ const flowAPI: typeof flow = {
     disablePictureInPicture: "all"
   }),
   pinnedTabs: wrapAPI(pinnedTabsAPI, "browser"),
+  spacePinned: wrapAPI(spacePinnedAPI, "browser"),
   page: wrapAPI(pageAPI, "browser"),
   navigation: wrapAPI(navigationAPI, "browser"),
   history: wrapAPI(historyAPI, "browser"),

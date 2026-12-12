@@ -7,7 +7,10 @@ import {
   ElementDropTargetEventBasePayload
 } from "@atlaskit/pragmatic-drag-and-drop/element/adapter";
 import { usePinnedTabs } from "@/components/providers/pinned-tabs-provider";
-import { isPinnedTabSource } from "@/components/browser-ui/browser-sidebar/_components/drag-utils";
+import {
+  isPinnedTabSource,
+  isSpacePinnedItemSource
+} from "@/components/browser-ui/browser-sidebar/_components/drag-utils";
 
 type TabDropTargetProps = {
   spaceData: Space;
@@ -40,6 +43,12 @@ export function TabDropTarget({ spaceData, isSpaceLight, moveTab, biggestIndex }
         return;
       }
 
+      // Handle space pinned tab drops — move it into the tab list at the end
+      if (isSpacePinnedItemSource(sourceData)) {
+        void flow.spacePinned.unpinToTabList(sourceData.itemId, biggestIndex + 1);
+        return;
+      }
+
       const tabGroupData = sourceData as TabGroupSourceData;
       const sourceTabId = tabGroupData.primaryTabId;
 
@@ -68,6 +77,11 @@ export function TabDropTarget({ spaceData, isSpaceLight, moveTab, biggestIndex }
         // Accept pinned tab drags (for unpinning)
         if (isPinnedTabSource(sourceData)) {
           return sourceData.profileId === spaceData.profileId;
+        }
+
+        // Accept this space's pinned tabs (not folders) for unpinning
+        if (isSpacePinnedItemSource(sourceData)) {
+          return sourceData.kind === "tab" && sourceData.spaceId === spaceData.id;
         }
 
         // Accept tab group drags (existing behavior)

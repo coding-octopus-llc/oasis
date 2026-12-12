@@ -5,6 +5,7 @@ import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "
 import { SidebarScrollArea } from "./sidebar-scroll-area";
 import { SpaceTitle } from "./space-title";
 import { NewTabButton } from "./new-tab-button";
+import { SpacePinnedSection } from "./space-pinned-section";
 import { TabGroup } from "./tab-group";
 import { TabDropTarget } from "./tab-drop-target";
 import { AnimatePresence } from "motion/react";
@@ -52,6 +53,7 @@ const SpaceContentPage = memo(function SpaceContentPage({
       <SpaceTitle space={space} />
       <SidebarScrollArea className="flex-1 min-h-0">
         <div className="flex flex-col gap-1 flex-1 min-h-full pt-1">
+          {shouldShowPinnedTabs && <SpacePinnedSection space={space} isSpaceLight={isSpaceLight} />}
           <NewTabButton />
           <AnimatePresence initial={false}>
             {sortedTabGroups.map((tabGroup) => (

@@ -13,7 +13,10 @@ import { attachClosestEdge, extractClosestEdge, Edge } from "@atlaskit/pragmatic
 import { preserveOffsetOnSource } from "@atlaskit/pragmatic-drag-and-drop/element/preserve-offset-on-source";
 import { setCustomNativeDragPreview } from "@atlaskit/pragmatic-drag-and-drop/element/set-custom-native-drag-preview";
 import { DropIndicator } from "@/components/browser-ui/browser-sidebar/_components/drop-indicator";
-import { isPinnedTabSource } from "@/components/browser-ui/browser-sidebar/_components/drag-utils";
+import {
+  isPinnedTabSource,
+  isSpacePinnedItemSource
+} from "@/components/browser-ui/browser-sidebar/_components/drag-utils";
 
 /** Greater than 1 speeds up tab-group enter, exit, and layout motion. */
 const TAB_GROUP_MOTION_SPEED_MULTIPLIER = 2;
@@ -272,6 +275,13 @@ export const TabGroup = memo(
           return;
         }
 
+        // Handle space pinned tab drops — move it out of the pinned section into the tab list
+        if (isSpacePinnedItemSource(sourceData)) {
+          const newPos = closestEdgeOfTarget === "top" ? position - 0.5 : position + 0.5;
+          void flow.spacePinned.unpinToTabList(sourceData.itemId, newPos);
+          return;
+        }
+
         const tabGroupData = sourceData as TabGroupSourceData;
         const sourceTabId = tabGroupData.primaryTabId;
 
@@ -337,6 +347,11 @@ export const TabGroup = memo(
           // Accept pinned tab drags (for unpinning)
           if (isPinnedTabSource(sourceData)) {
             return sourceData.profileId === tabGroup.profileId;
+          }
+
+          // Accept this space's pinned tabs (not folders) for unpinning
+          if (isSpacePinnedItemSource(sourceData)) {
+            return sourceData.kind === "tab" && sourceData.spaceId === tabGroup.spaceId;
           }
 
           const tabGroupData = sourceData as TabGroupSourceData;
